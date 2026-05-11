@@ -137,6 +137,19 @@ if(CREATE_PYTHON_STUBS)
 
   find_program(venv_python python PATHS ${venv}/bin/ ${venv}/Scripts REQUIRED NO_DEFAULT_PATH)
 
+  # first ensure pip is istnalled
+  execute_process(
+    COMMAND ${venv_python} -m ensurepip --upgrade
+    RESULT_VARIABLE status
+    OUTPUT_VARIABLE output
+    ERROR_VARIABLE output)
+  if(status AND NOT status EQUAL 0)
+    message(
+      FATAL_ERROR
+        "Error while installing pip in ${venv}:\n${output}"
+    )
+  endif()
+
   # Install requirements in the venv
   execute_process(
     COMMAND ${venv_python} -m pip install -r ${ROOT_PROJECT_DIR}/requirements.txt
